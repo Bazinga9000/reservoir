@@ -9,8 +9,7 @@
         {% if puzzle.description %}
         <span class="tooltip_text">{{ puzzle.description }}</span>
         {% endif %}
-        <span class="metatag">{% if puzzle.is_meta %}META{% endif %}</span>
-        <center><span class="puzzle_name">{{ puzzle.name }}</span></center>
+        <div class="puzzle_name">{% if puzzle.is_meta %}<span class="metatag">META</span>{% endif %} {{ puzzle.name }}</div>
         <div class="dots"></div>
         {% if puzzle.answer_set.all %}
         <center><span class="answer">
@@ -60,17 +59,7 @@
     <center><h2><i>Puzzles With No Round</i></h2></center>
     <div class="puzzles_list">
     {% for puzzle in hunt.roundless_puzzles %}
-    <a href="{% url 'puzzles:puzzlepage' puzzle.id %}"><div class="puzzle_info status_{{ puzzle.status }}{% if puzzle.is_meta %} meta_info{% endif %}">
-        <span class="metatag">{% if puzzle.is_meta %}META{% endif %}</span>
-        <center><span class="puzzle_name">{{ puzzle.name }}</span></center>
-        <div class="dots"></div>
-        {% if puzzle.answer_set.all %}
-        <center><span class="answer">
-        {{ puzzle.answer_set.all| join:", "}}
-        </span></center>
-        {% endif %}
-        </div>
-    </div></a>
+    {% partial puzzlebox %}
     {% endfor %}
 </div>
 {% endif %}
