@@ -228,9 +228,13 @@ fieldset {
 }
 
 .puzzle_info:hover {
-  background-color: var(--accent-color, currentColor);
-  color: var(--mantle);
-  transition: 0.3s;
+  background: linear-gradient(
+    to right,
+    rgb(from var(--accent-color, currentColor) r g b / 0) 0%,
+    rgb(from var(--accent-color, currentColor) r g b / 30%)15%,
+    rgb(from var(--accent-color, currentColor) r g b / 30%) 30%,
+    rgb(from var(--accent-color, currentColor) r g b / 0%)
+);
 }
 
 .puzzle_name {
@@ -424,4 +428,10 @@ fieldset {
 
 .indent {
   margin-inline-start: 1.5rem;
+}
+
+.indent .tooltip:before {
+  content: "↳";
+  font-size: 1.2em;
+  padding-right:5px;
 }
