@@ -45,7 +45,7 @@
 
 {% for round_tag in hunt.rounds.all %}
 <div class="round_info">
-    <center>
+    <center class="round_name">
         <h2>{{ round_tag.name }}</h2>
         <span class="new_puzzle_icon"><a onclick="showForm('new_puzzle_form', '{{ round_tag.id }}')">{% include 'puzzles/icons/plus.svg' %}</a></span>
     </center>
@@ -64,7 +64,7 @@
 {% endfor %}
 {% if hunt.roundless_puzzles %}
 <div class="round_info">
-    <center><h2><i>Puzzles With No Round</i></h2></center>
+    <center class="round_name"><h2><i>Puzzles With No Round</i></h2></center>
     <div class="puzzles_list">
     {% for puzzle in hunt.roundless_puzzles %}
     {% partial puzzlebox %}

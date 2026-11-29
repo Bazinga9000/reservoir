@@ -165,7 +165,6 @@ class Tag(models.Model):
             else:
                 t = next(iter(childrenLeft))
                 depth[t] = 0 if len(children[t]) == 0 else (max(depth.get(c, 0) for c in children[t])+1)
-                print("DRAFTING", t, depth[t])
                 del childrenLeft[t]
             proc += 1
             for p in parents[t]:
@@ -176,10 +175,11 @@ class Tag(models.Model):
                     del childrenLeft[p]
                     q.append(p)
                     depth[p] = max(depth.get(c, 0) for c in children[p])+1
-        puzzles.sort(key=lambda p: (-depth[p.id], not p.is_meta, p.name), reverse=False)
+        puzzles.sort(key=lambda p: (-depth[p.id], not p.is_meta, p.name), reverse=False) # Descending order of depth, metas before nonmetas, alphabetical order
         puzzle_lookup = {puzzle.id: puzzle for puzzle in puzzles}
+        # Ascending order for stack purposes.
         for puzzle in children:
-            children[puzzle].sort(key=lambda p: (-depth[p], not puzzle_lookup[p].is_meta, puzzle_lookup[p].name), reverse=True) # Ascending order for stack purposes.
+            children[puzzle].sort(key=lambda p: (-depth[p], not puzzle_lookup[p].is_meta, puzzle_lookup[p].name), reverse=True) 
         seen = {puzzle.id: False for puzzle in puzzles}
         output = []
         st = []
