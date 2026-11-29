@@ -23,11 +23,11 @@ class FeedersCommand(BaseChatCommand):
         @database_sync_to_async
         def read():
             out = [["**Round**", "**Puzzle**", "**Answer**"]]
-            rounds = puzzle.tags.filter(tag__kind=TagKind.META).all()
+            rounds = puzzle.tags.filter(kind=TagKind.META).all()
 
             feeders = set()
 
-            for round_tag in puzzle.tags.filter(tag__kind=TagKind.META).all():
+            for round_tag in puzzle.tags.filter(kind=TagKind.META).all():
                 if args.all:
                     for feeder in round_tag.puzzles_ordered():
                         if not feeder.is_meta:
