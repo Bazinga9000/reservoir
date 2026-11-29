@@ -10,7 +10,7 @@
         <span class="tooltip_text">{{ puzzle.description }}</span>
         {% endif %}
         <center><span class="puzzle_name">{% if puzzle.is_meta %}META: {% endif %}{{ puzzle.name }}</span></center>
-        <center><span class="tags">{{ puzzle.tags.all| join: ", "}}</span></center>
+        <center><span class="tags">{{ puzzle.tags.all| join:", "}}</span></center>
         {% if puzzle.answer_set.all %}
         <div class="answer_line"></div>
         <center><span class="answer">
