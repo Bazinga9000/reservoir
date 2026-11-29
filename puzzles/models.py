@@ -13,6 +13,8 @@ class Theme(models.TextChoices):
     EVERFOREST = "everforest", "Everforest"
     SEAFOG = "seafog", "Seafog"
     NEON = "neon", "Neon"
+    PENUMBRA = "penumbra", "Penumbra"
+    OURBLE = "ourble", "Ourble":
 
 class Color(models.TextChoices):
     ROSEWATER = "rosewater", "Rosewater"
@@ -41,7 +43,7 @@ class PuzzleStatus(models.TextChoices):
     NOT_STARTED = 'NS', "Not Started"
     IN_PROGRESS = 'IP', "In Progress"
     STUCK = 'ST', "Stuck"
-    NES = 'EX', "Now Extract Somehow" 
+    NES = 'EX', "Now Extract Somehow"
     SOLVED = 'SL', "Solved"
 
     # Return the starting priority value of a puzzle type
@@ -69,22 +71,22 @@ class Hunt(models.Model):
 
     def __str__(self):
         return f"{self.name}"
-    
+
     def count_puzzles_of_status(self, status: PuzzleStatus):
         return self.puzzle_set.filter(status__exact=status).count()
-    
+
     def total_puzzles(self):
         return self.puzzle_set.count()
-    
+
     def num_locked(self):
         return self.count_puzzles_of_status(PuzzleStatus.LOCKED)
 
     def num_solved(self):
         return self.count_puzzles_of_status(PuzzleStatus.SOLVED)
-    
+
     def num_available(self):
         return self.total_puzzles() - self.num_solved() - self.num_locked()
-    
+
     def meta_solves(self):
         return self.puzzle_set.filter(status__exact=PuzzleStatus.SOLVED, is_meta__exact=True).count()
 
@@ -93,7 +95,7 @@ class Hunt(models.Model):
 
     def rounds(self):
         return self.tag_set.filter(kind=TagKind.ROUND).all()
-    
+
     def top_prio_puzzles(self):
         puzzle_max = 10
         puzzles = self.puzzle_set.filter(~models.Q(status__exact=PuzzleStatus.SOLVED)).all()
@@ -179,7 +181,7 @@ class Tag(models.Model):
         puzzle_lookup = {puzzle.id: puzzle for puzzle in puzzles}
         # Ascending order for stack purposes.
         for puzzle in children:
-            children[puzzle].sort(key=lambda p: (-depth[p], not puzzle_lookup[p].is_meta, puzzle_lookup[p].name), reverse=True) 
+            children[puzzle].sort(key=lambda p: (-depth[p], not puzzle_lookup[p].is_meta, puzzle_lookup[p].name), reverse=True)
         seen = {puzzle.id: False for puzzle in puzzles}
         output = []
         st = []
@@ -210,18 +212,18 @@ class Tag(models.Model):
     #     # This round has no metas, no adjustment
     #     if num_metas == 0:
     #         return 1
-        
+
     #     solved_metas = self.puzzle_set.filter(models.Q(is_meta=True) & models.Q(status=PuzzleStatus.SOLVED)).count()
     #     unsolved_metas = num_metas - solved_metas
 
     #     # This round has metas, but all of them are solved, so we lower the round's priority
     #     if unsolved_metas == 0:
     #         return 0.25 # Nonzero in case a feeder used elsewhere is prioritized
-        
-    #     # This round has exactly one unsolved meta and no other metas. Give it massive priority. 
+
+    #     # This round has exactly one unsolved meta and no other metas. Give it massive priority.
     #     if num_metas == unsolved_metas and num_metas == 1:
     #         return 10
-        
+
     #     # TODO: if we ever explicitly enable setting puzzles as feeders to metas, account for that
     #     num_feeders = self.puzzle_set.filter(is_meta=False).count()
 
@@ -229,9 +231,9 @@ class Tag(models.Model):
     #     if num_feeders == 0:
     #         return 50
 
-    #     # This round has multiple metas and some non-meta feeders and thus something weird is going on. 
+    #     # This round has multiple metas and some non-meta feeders and thus something weird is going on.
     #     # It is not quite as important as a feederless round, but still more important than a 1 meta round
-    #     # so we give it a merely falstaffian priority 
+    #     # so we give it a merely falstaffian priority
     #     return 25
 
 
@@ -248,7 +250,7 @@ class Puzzle(models.Model):
 
     def __str__(self):
         return f"{self.name}"
-    
+
     def regenerate_puzzle_sheet(self):
         # This won't delete the old sheet, but it will make the site show you the new one.
         self.sheet_id = google.make_puzzle_sheet(f"{self.name}")
@@ -261,14 +263,14 @@ class Puzzle(models.Model):
         # Make a sheet if one does not exist
         if self.sheet_id == "":
             self.regenerate_puzzle_sheet()
-        
+
         return f"https://docs.google.com/spreadsheets/d/{self.sheet_id}/edit"
-    
+
     def priority(self):
         # Solved puzzles have 0 priority, no need to do any further math
         if self.status == PuzzleStatus.SOLVED:
             return 0
-        
+
         priority = PuzzleStatus.default_priority(self.status)
 
         ## Disabling for now since rounds are getting refactored.
@@ -284,7 +286,7 @@ class Puzzle(models.Model):
             priority *= 1.5
 
         return priority
-    
+
     def rounds(self):
         return self.tags.filter(kind=TagKind.ROUND)
 
@@ -292,7 +294,7 @@ class Puzzle(models.Model):
 class PuzzleTagField(models.Model):
     puzzle = models.ForeignKey(Puzzle, on_delete=models.CASCADE)
     tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
-    
+
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["puzzle", "tag"], name="no_duplicate_links"),
