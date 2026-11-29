@@ -1,5 +1,5 @@
 from django import forms
-from .models import PuzzleStatus, Puzzle, Answer, DiscordUser, Theme, Color, TagKind
+from .models import PuzzleStatus, Puzzle, Answer, DiscordUser, Theme, Color, TagKind, Tag
 
 class NewPuzzleForm(forms.Form):
     name = forms.CharField(label="Puzzle Name", max_length=255)
