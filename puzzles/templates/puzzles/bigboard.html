@@ -59,9 +59,10 @@
     <div class="puzzles_list">
     {% for puzzle in hunt.roundless_puzzles %}
     <a href="{% url 'puzzles:puzzlepage' puzzle.id %}"><div class="puzzle_info status_{{ puzzle.status }}{% if puzzle.is_meta %} meta_info{% endif %}">
-        <center><span class="puzzle_name">{% if puzzle.is_meta %}META: {% endif %}{{ puzzle.name }}</span></center>
+        <span class="metatag">{% if puzzle.is_meta %}META{% endif %}</span>
+        <center><span class="puzzle_name">{{ puzzle.name }}</span></center>
+        <div class="dots"></div>
         {% if puzzle.answer_set.all %}
-        <div class="answer_line"></div>
         <center><span class="answer">
         {{ puzzle.answer_set.all| join:", "}}
         </span></center>
