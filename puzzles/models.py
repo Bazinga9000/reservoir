@@ -1,10 +1,11 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, ObjectDoesNotExist
 from django.contrib.auth.models import User
 from . import google
 import secrets
 import functools
+from collections import defaultdict, deque
 
 class Theme(models.TextChoices):
     FLASHBANG = "flashbang", "Flashbang"
@@ -132,7 +133,75 @@ class Tag(models.Model):
     def puzzles_ordered(self):
         # TODO: human sort the name? We might have something weird like shell game with numbered puzzles that goes over 10?
         return self.puzzle_set.order_by("-is_meta", "name").all()
-    
+
+    def puzzles_hierarchy(self):
+        # TODO: cache this somehow? feelsbad for perf
+        # Rules:
+        # - Each puzzle may list its children at most once, the first time it is listed. Further instances will not include its children.
+        # - Higher depth puzzles will be listed first.
+        # Should no child puzzles exist, the last puzzle will be automatically designated a "child."
+        puzzles = list(self.puzzle_set.order_by("-is_meta", "name").all())
+        children = {puzzle.id: [] for puzzle in puzzles}
+        parents = {puzzle.id: [] for puzzle in puzzles}
+        for puzzle in puzzles:
+            try:
+                children[puzzle.id] = [child.id for child in Tag.objects.get(kind=TagKind.FEEDER, name=puzzle.name).puzzle_set.all() if child.id in parents]
+                for child in children[puzzle.id]:
+                    parents[child].append(puzzle.id)
+            except ObjectDoesNotExist:
+                continue
+        childrenLeft = {puzzle.id: len(children[puzzle.id]) for puzzle in puzzles}
+        q = deque()
+        depth = {puzzle.id: -1 for puzzle in puzzles}
+        proc = 0
+        N = len(puzzles)
+        for p, v in childrenLeft.items():
+            if v == 0:
+                depth[p] = 0
+                q.append(p)
+        while proc < N:
+            if len(q) > 0:
+                t = q.popleft()
+            else:
+                t = next(iter(childrenLeft))
+                depth[t] = 0 if len(children[t]) == 0 else (max(depth.get(c, 0) for c in children[t])+1)
+                print("DRAFTING", t, depth[t])
+                del childrenLeft[t]
+            proc += 1
+            for p in parents[t]:
+                if depth[p] >= 0:
+                    continue
+                childrenLeft[p] -= 1
+                if childrenLeft[p] == 0:
+                    del childrenLeft[p]
+                    q.append(p)
+                    depth[p] = max(depth.get(c, 0) for c in children[p])+1
+        puzzles.sort(key=lambda p: (-depth[p.id], not p.is_meta, p.name), reverse=False)
+        puzzle_lookup = {puzzle.id: puzzle for puzzle in puzzles}
+        for puzzle in children:
+            children[puzzle].sort(key=lambda p: (-depth[p], not puzzle_lookup[p].is_meta, puzzle_lookup[p].name), reverse=True) # Ascending order for stack purposes.
+        seen = {puzzle.id: False for puzzle in puzzles}
+        output = []
+        st = []
+        for pid in puzzle_lookup:
+            if seen[pid]:
+                continue
+            st.append(pid)
+            while len(st):
+                t = st.pop()
+                if t == "(" or t == ")":
+                    output.append(t)
+                    continue
+                output.append(puzzle_lookup[t])
+                if not seen[t] and len(children[t]):
+                    st.append(")")
+                    for child in children[t]:
+                        st.append(child)
+                    st.append("(")
+                seen[t] = True
+        assert output.count("(") == output.count(")")
+        return output
+
     ## Deprecating for now. May reactivate later.
     # # An extra multiplier on the puzzles of this round based on its meta structure
     # def priority_multiplier(self):

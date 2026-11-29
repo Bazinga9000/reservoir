@@ -45,12 +45,20 @@
 
 {% for round_tag in hunt.rounds.all %}
 <div class="round_info">
-    <center><h2>{{ round_tag.name }}</h2></center>
+    <center>
+        <h2>{{ round_tag.name }}</h2>
+        <span class="new_puzzle_icon"><a onclick="showForm('new_puzzle_form', '{{ round_tag.id }}')">{% include 'puzzles/icons/plus.svg' %}</a></span>
+    </center>
     <div class="puzzles_list">
-    {% for puzzle in round_tag.puzzles_ordered %}
-    {% partial puzzlebox %}
+    {% for puzzle in round_tag.puzzles_hierarchy %}
+    {% if puzzle == "(" %}
+        <div class="indent">
+    {% elif puzzle == ")" %}
+        </div>
+    {% else %}
+        {% partial puzzlebox %}
+    {% endif %}
     {% endfor %}
-    <span class="new_puzzle_icon"><a onclick="showForm('new_puzzle_form', '{{ round_tag.id }}')">{% include 'puzzles/icons/plus.svg' %}</a></span>
     </div>
 </div>
 {% endfor %}
