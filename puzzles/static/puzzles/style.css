@@ -209,6 +209,13 @@ fieldset {
   margin: 15px auto;
 }
 
+.round_info .round_name {
+  display: flex;
+  align-items:center;
+  justify-content:space-between;
+  margin: 0 0.5em;
+}
+
 .wsiwo {
   color: var(--yellow);
 }
