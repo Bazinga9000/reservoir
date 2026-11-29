@@ -14,7 +14,7 @@ class Theme(models.TextChoices):
     SEAFOG = "seafog", "Seafog"
     NEON = "neon", "Neon"
     PENUMBRA = "penumbra", "Penumbra"
-    OURBLE = "ourble", "Ourble":
+    OURBLE = "ourble", "Ourble"
 
 class Color(models.TextChoices):
     ROSEWATER = "rosewater", "Rosewater"
