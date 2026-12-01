@@ -7,15 +7,11 @@ class NewPuzzleForm(forms.Form):
     is_meta = forms.BooleanField(label="Meta?", required=False)
     status = forms.ChoiceField(choices=PuzzleStatus.choices)
     url = forms.URLField(label="Puzzle URL", required=False)
-    tags = forms.MultipleChoiceField(choices=[])
+    tags = forms.ModelMultipleChoiceField(queryset=Tag.objects.all())
 
     def __init__(self, hunt, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.hunt = hunt
-        
-        self.fields["tags"] = forms.MultipleChoiceField(choices=[
-            (r.id, str(r)) for r in hunt.tag_set.all()
-        ])
 
     # TODO: this sucks
     def make_puzzle(self):
@@ -39,7 +35,7 @@ class NewPuzzleForm(forms.Form):
 class UpdatePuzzleForm(forms.Form):
     name = forms.CharField(label="Puzzle Name", max_length=255)
     description = forms.CharField(label="Description", max_length=1000, required=False)
-    tags = forms.MultipleChoiceField(choices=[])
+    tags = forms.ModelMultipleChoiceField(queryset=Tag.objects.all())
     status = forms.ChoiceField(choices=PuzzleStatus.choices)
     url = forms.URLField(label="Puzzle URL", required=False)
     is_meta = forms.BooleanField(label="Meta?", required=False)
@@ -52,11 +48,6 @@ class UpdatePuzzleForm(forms.Form):
 
         self.fields["name"].initial = puzzle.name
         self.fields["description"].initial = puzzle.description
-
-        self.fields["tags"] = forms.MultipleChoiceField(choices=[
-            (r.id, str(r)) for r in hunt.tag_set.all()
-        ])
-
         self.fields["tags"].initial = [r.id for r in puzzle.tags.all()]
 
         self.fields["status"].initial = puzzle.status
