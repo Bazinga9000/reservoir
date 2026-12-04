@@ -10,7 +10,7 @@ feeders_parser = argparse.ArgumentParser(
     add_help = False,
     exit_on_error = False
 )
-feeders_parser.add_argument("--all", action="store_true", help="Get all non-puzzles in all rounds this meta is attached to, regardless of feeder-for tags.")
+feeders_parser.add_argument("--marked", action="store_true", help="Only get puzzles for which the feeder-for tag is present.")
 
 class FeedersCommand(BaseChatCommand):
     def __init__(self):
@@ -22,21 +22,24 @@ class FeedersCommand(BaseChatCommand):
 
         @database_sync_to_async
         def read():
-            out = [["**Round**", "**Puzzle**", "**Answer**"]]
             rounds = puzzle.tags.filter(kind=TagKind.META).all()
 
-            feeders = set()
-
-            for round_tag in puzzle.tags.filter(kind=TagKind.META).all():
-                if args.all:
+            if not args.marked:
+                out = [["**Round**", "**Puzzle**", "**Answer**"]]
+                for round_tag in puzzle.tags.filter(kind=TagKind.ROUND).all():
                     for feeder in round_tag.puzzles_ordered():
-                        if not feeder.is_meta:
-                            feeders.add(feeder)
+                        if feeder != puzzle:
+                            for answer in feeder.answer_set.all():
+                                out.append([round_tag.name, feeder.name, answer.answer_text])
+            else:
                 try:
-                    feeder_tag = Tag.objects.get(kind=TagKind.FEEDER, name=round_tag.name)
-                    feeders.update(*feeder_tag.puzzle_set.all())
+                    out = [["**Puzzle**", "**Answer**"]]
+                    feeder_tag = Tag.objects.get(kind=TagKind.FEEDER, name=puzzle.name, hunt_id=puzzle.hunt_id)
+                    for feeder in feeder_tag.puzzle_set.all():
+                        for answer in feeder.answer_set.all():
+                            out.append([feeder.name, answer.answer_text])
                 except ObjectDoesNotExist:
-                    print(f"No feeder tag for {round_tag}?")
+                    print(f"No feeder tag for {puzzle.name}?")
             return out
         answers = await read()
         return tablify(answers)
