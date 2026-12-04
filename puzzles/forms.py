@@ -49,7 +49,7 @@ class UpdatePuzzleForm(forms.Form):
 
         self.fields["name"].initial = puzzle.name
         self.fields["description"].initial = puzzle.description
-        self.fields["tags"] = forms.ModelMultipleChoiceField(queryset=Tag.objects.filter(hunt_id=self.hunt.id).order_by('-kind'))
+        self.fields["tags"] = forms.ModelMultipleChoiceField(queryset=Tag.objects.filter(hunt_id=hunt.id).order_by('-kind'))
         self.fields["tags"].initial = [r.id for r in puzzle.tags.all()]
 
         self.fields["status"].initial = puzzle.status
