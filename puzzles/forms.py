@@ -7,7 +7,7 @@ class NewPuzzleForm(forms.Form):
     is_meta = forms.BooleanField(label="Meta?", required=False)
     status = forms.ChoiceField(choices=PuzzleStatus.choices)
     url = forms.URLField(label="Puzzle URL", required=False)
-    tags = forms.ModelMultipleChoiceField(queryset=Tag.objects.all())
+    tags = forms.ModelMultipleChoiceField(queryset=Tag.objects.order_by('-kind'))
 
     def __init__(self, hunt, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -35,7 +35,7 @@ class NewPuzzleForm(forms.Form):
 class UpdatePuzzleForm(forms.Form):
     name = forms.CharField(label="Puzzle Name", max_length=255)
     description = forms.CharField(label="Description", max_length=1000, required=False)
-    tags = forms.ModelMultipleChoiceField(queryset=Tag.objects.all())
+    tags = forms.ModelMultipleChoiceField(queryset=Tag.objects.order_by('-kind'))
     status = forms.ChoiceField(choices=PuzzleStatus.choices)
     url = forms.URLField(label="Puzzle URL", required=False)
     is_meta = forms.BooleanField(label="Meta?", required=False)

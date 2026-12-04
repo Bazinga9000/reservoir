@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth import authenticate, logout, login
 
 
-from .models import Hunt, Tag, Puzzle, PuzzleStatus, Answer, AuthLink, HuntMember
+from .models import Hunt, Tag, Puzzle, PuzzleStatus, Answer, AuthLink, HuntMember, TagKind
 from .decorators import user_can_see_hunt, user_can_see_puzzle
 from .forms import NewPuzzleForm, UpdatePuzzleForm, UpdateDiscordUserForm, NewTagForm
 from os import getenv
@@ -107,6 +107,9 @@ def new_tag(request, hunt_id):
         if form.is_valid():
             tag = form.create_tag()
             tag.save()
+            if tag.kind == TagKind.ROUND:
+                mt_tag = Tag(kind=TagKind.META, name=tag.name, hunt_id=tag.hunt_id)
+                mt_tag.save()
 
     return HttpResponseRedirect(reverse("puzzles:bigboard", args=(hunt.id,)))
 
@@ -119,6 +122,9 @@ def new_puzzle(request, hunt_id):
         if form.is_valid():
             puzzle = form.make_puzzle()
             puzzle.save()
+            if puzzle.is_meta:
+                mt_tag = Tag(kind=TagKind.FEEDER, name=puzzle.name, hunt_id=puzzle.hunt_id)
+                mt_tag.save()
 
     return HttpResponseRedirect(reverse("puzzles:bigboard", args=(hunt.id,)))
 
