@@ -21,7 +21,7 @@ from uuid import uuid4
 def login_view(request):
     state = uuid4().hex
     request.session["state"] = state
-    # request.session["next"] = request.GET.get("next")
+    request.session["next"] = request.GET.get("next")
     return HttpResponseRedirect(f"https://discord.com/oauth2/authorize?client_id={DISCORD_CLIENT_ID}&response_type=code&redirect_uri={quote(DISCORD_REDIRECT_URL)}&scope=identify&state={state}")
 
 def auth(request):
@@ -34,8 +34,8 @@ def auth(request):
     user = authenticate(request, code=request.GET.get("code"))
     if user is not None:
         login(request, user)
-        # if request.session["next"] is not None:
-        #     return HttpResponseRedirect(request.session["next"])
+        if request.session["next"] is not None:
+            return HttpResponseRedirect(request.session["next"])
         return HttpResponseRedirect("/")
     else:
         return HttpResponseRedirect(reverse("puzzles:login"))
