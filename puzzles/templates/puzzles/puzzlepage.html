@@ -10,7 +10,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
 {% endblock %}
 
-{% block title %}ℝeservoir - {{ puzzle.name }}{% endblock %}
+{% block title %}{{ puzzle.name }}{% endblock %}
 {% block nav-left %}
 <a href="/">Hunts</a> > <a href="{% url 'puzzles:bigboard' puzzle.hunt.id %}">{{ puzzle.hunt.name }}</a> > <a href="{{ puzzle.url }}">{% if puzzle.is_meta %}<span class="meta_name"><b>META</b></span>{% endif %}<b>{{ puzzle.name }}</b></a>
 {% endblock %}
