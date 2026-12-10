@@ -129,8 +129,8 @@ function initChat(puzzleId) {
 
   chatInput.onkeyup = function (e) {
     if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
       chatSubmit.click();
+      return; // more aggressive skipping?
     }
   };
 
