@@ -164,11 +164,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798205931,
-        "narHash": "sha256-fDfItMJt2DS6jr6nVPdZKS+Aj04FQ/fPBUtH9CjJCtc=",
+        "lastModified": 1798350089,
+        "narHash": "sha256-wQh3jcwG4RvLGhdMGV+xIk1DNdXHqqBpUg21F3wLXDg=",
         "owner": "Bazinga9000",
         "repo": "sajak",
-        "rev": "eed249f91abce5f34d29608d63cd30591ad785e0",
+        "rev": "5ae915cc263c0af88d3ca2a3443ca24f0b45eb49",
         "type": "github"
       },
       "original": {
